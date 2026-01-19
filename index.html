@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Algorithms Simulator</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-color: #ffffff;
+            --accent-color: #00d2ff;
+            --bg-gradient: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            --funny-bg: rgba(255, 215, 0, 0.15); /* Gold tint for humor section */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Glassmorphic Container */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 1rem;
+            width: 90%;
+            max-width: 1000px;
+            transition: transform 0.3s ease;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: var(--glass-border);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 15px var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Explanation Box (The Funny Part) */
+        .explanation-box {
+            background: var(--funny-bg);
+            border-left: 4px solid #ffd700;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            font-style: italic;
+            line-height: 1.5;
+        }
+        
+        .explanation-box strong {
+            color: #ffd700;
+            font-style: normal;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Control Buttons */
+        .action-btn {
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        /* --- Algorithm 1: Producer Consumer Styles --- */
+        .buffer-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 2rem 0;
+            height: 60px;
+        }
+
+        .buffer-slot {
+            width: 50px;
+            height: 50px;
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .buffer-slot.filled {
+            background: var(--accent-color);
+            border-style: solid;
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+        .pc-status {
+            text-align: center;
+            font-family: monospace;
+            min-height: 1.5em;
+            color: #ccc;
+        }
+
+        /* --- Algorithm 2: Banker's Styles --- */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .matrix-input {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 5px;
+            text-align: center;
+            border-radius: 4px;
+            width: 40px;
+        }
+
+        .banker-result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+            font-family: monospace;
+            text-align: center;
+        }
+        
+        .safe { color: #4ade80; }
+        .unsafe { color: #f87171; }
+
+        /* --- Algorithm 3: Dining Philosophers Styles --- */
+        .table-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .philosopher {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: #333;
+            border: 2px solid #555;
+            transition: all 0.5s;
+            z-index: 2;
+        }
+
+        .philosopher.thinking { border-color: #888; color: #888; }
+        .philosopher.hungry { border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+        .philosopher.eating { border-color: #4ade80; background: #4ade80; color: #000; box-shadow: 0 0 15px #4ade80; }
+
+        /* Positioning Philosophers */
+        .p0 { top: -30px; left: 120px; }
+        .p1 { top: 75px; right: -20px; }
+        .p2 { bottom: 0px; right: 20px; }
+        .p3 { bottom: 0px; left: 20px; }
+        .p4 { top: 75px; left: -20px; }
+
+        /* Simple console for logs */
+        .log-console {
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            height: 100px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>OS Concept Simulator</h1>
+        <p style="opacity: 0.8;">Interactive visualizations of core Operating System algorithms</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('producer')">Producer-Consumer</button>
+        <button class="tab-btn" onclick="switchTab('bankers')">Banker's Algorithm</button>
+        <button class="tab-btn" onclick="switchTab('dining')">Dining Philosophers</button>
+    </div>
+
+    <div id="producer" class="glass-panel content-section active">
+        <h2>Producer-Consumer Problem</h2>
+        
+        <div class="explanation-box">
+            <strong>💡 The "Fast Food Nightmare" Analogy</strong>
+            Imagine a Burger joint. The <b>Chef (Producer)</b> is cooking faster than humanly possible and shoving burgers onto a tiny <b>Warming Rack (Buffer)</b>. 
+            The <b>Customer (Consumer)</b> is eating them. <br><br>
+            The catch? If the rack is full, the Chef has to stand there awkwardly holding a hot burger (Sleep). If the rack is empty, the Customer cries in hunger (Wait). 
+            They must signal each other: "Rack isn't full anymore!" or "Food is ready!" to avoid a kitchen disaster.
+        </div>
+
+        <div class="pc-status" id="pc-status-text">Buffer is Empty</div>
+        
+        <div class="buffer-container" id="buffer-container">
+            </div>
+
+        <div style="text-align: center;">
+            <button class="action-btn" onclick="produce()">Produce (Cook Burger)</button>
+            <button class="action-btn" onclick="consume()">Consume (Eat Burger)</button>
+        </div>
+    </div>
+
+    <div id="bankers" class="glass-panel content-section">
+        <h2>Banker's Algorithm</h2>
+        
+        <div class="explanation-box">
+            <strong>💡 The "Stingy Roommate" Analogy</strong>
+            Imagine you are a bank manager (or a very suspicious roommate) with a limited stash of cash. 
+            Five friends (Processes) ask you for loans. They promise they will pay you back... eventually.
+            <br><br>
+            You only lend money if—and only if—you can calculate a future where <i>everyone</i> pays you back. 
+            If lending $5 to Bob means you can't finish paying Alice, you freeze Bob's account immediately. 
+            <b>Deadlock</b> is when everyone is waiting for money that no one has.
+        </div>
+
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;">
+            <div>
+                <h3>Allocation (A B C)</h3>
+                <div id="alloc-matrix" class="matrix-grid"></div>
+            </div>
+            <div>
+                <h3>Max Need (A B C)</h3>
+                <div id="max-matrix" class="matrix-grid"></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 20px;">
+            <h3>Available Resources</h3>
+            <div style="display: inline-flex; gap: 10px;">
+                <input type="number" id="avail-a" class="matrix-input" value="3">
+                <input type="number" id="avail-b" class="matrix-input" value="3">
+                <input type="number" id="avail-c" class="matrix-input" value="2">
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="action-btn" onclick="runBankers()">Check Safety</button>
+            <button class="action-btn" onclick="resetBankers()" style="background: linear-gradient(90deg, #ff512f, #dd2476);">Reset</button>
+        </div>
+
+        <div id="banker-output" class="banker-result">Result will appear here...</div>
+    </div>
+
+    <div id="dining" class="glass-panel content-section">
+        <h2>Dining Philosophers</h2>
+
+        <div class="explanation-box">
+            <strong>💡 The "Awkward Dinner Party" Analogy</strong>
+            Five philosophers are sitting around a table with huge bowls of spaghetti. 
+            The problem? There are only 5 chopsticks in total, placed <i>between</i> them.
+            <br><br>
+            To eat spaghetti, a philosopher needs <b>TWO</b> chopsticks (Left & Right). 
+            If everyone grabs their left chopstick at the exact same time... they all sit there starving, holding one stick, staring at each other in awkward silence forever. 
+            That, my students, is a <b>Deadlock</b>.
+        </div>
+        
+        <div class="table-container">
+            <div id="p0" class="philosopher p0">P0</div>
+            <div id="p1" class="philosopher p1">P1</div>
+            <div id="p2" class="philosopher p2">P2</div>
+            <div id="p3" class="philosopher p3">P3</div>
+            <div id="p4" class="philosopher p4">P4</div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="action-btn" onclick="startDining()">Start Dinner</button>
+            <button class="action-btn" onclick="stopDining()" style="background: linear-gradient(90deg, #ff512f, #dd2476);">Stop Dinner</button>
+        </div>
+
+        <div class="log-console" id="dining-log">Dinner Log initialized...</div>
+    </div>
+
+    <footer>
+        Designed by Prof. Rahul M. Samant &nbsp;|&nbsp; HOD-IT, NBNSTIC.
+    </footer>
+
+    <script>
+        // --- TAB LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // --- PRODUCER CONSUMER LOGIC ---
+        const BUFFER_SIZE = 5;
+        let buffer = [];
+        const bufferContainer = document.getElementById('buffer-container');
+        const pcStatus = document.getElementById('pc-status-text');
+
+        function initBuffer() {
+            bufferContainer.innerHTML = '';
+            for(let i=0; i<BUFFER_SIZE; i++) {
+                let slot = document.createElement('div');
+                slot.className = 'buffer-slot';
+                slot.id = `slot-${i}`;
+                bufferContainer.appendChild(slot);
+            }
+        }
+        initBuffer();
+
+        function updateBufferUI() {
+            for(let i=0; i<BUFFER_SIZE; i++) {
+                let slot = document.getElementById(`slot-${i}`);
+                if(i < buffer.length) {
+                    slot.classList.add('filled');
+                    slot.innerText = "🍔";
+                } else {
+                    slot.classList.remove('filled');
+                    slot.innerText = '';
+                }
+            }
+        }
+
+        function produce() {
+            if(buffer.length < BUFFER_SIZE) {
+                buffer.push(1);
+                updateBufferUI();
+                pcStatus.innerText = `Chef cooked a burger! (Items: ${buffer.length})`;
+                pcStatus.style.color = '#4ade80';
+            } else {
+                pcStatus.innerText = "Rack is FULL! Chef is napping.";
+                pcStatus.style.color = '#f87171';
+            }
+        }
+
+        function consume() {
+            if(buffer.length > 0) {
+                buffer.shift();
+                updateBufferUI();
+                pcStatus.innerText = `Customer ate a burger! (Items: ${buffer.length})`;
+                pcStatus.style.color = '#00d2ff';
+            } else {
+                pcStatus.innerText = "Rack is EMPTY! Customer is hungry/angry.";
+                pcStatus.style.color = '#f87171';
+            }
+        }
+
+        // --- BANKER'S ALGORITHM LOGIC ---
+        const processes = 5;
+        const resources = 3;
+        
+        let defaultAlloc = [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]];
+        let defaultMax = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]];
+
+        function createMatrixInputs() {
+            const allocDiv = document.getElementById('alloc-matrix');
+            const maxDiv = document.getElementById('max-matrix');
+            allocDiv.innerHTML = '';
+            maxDiv.innerHTML = '';
+
+            for(let i=0; i<processes; i++) {
+                for(let j=0; j<resources; j++) {
+                    let inpA = document.createElement('input');
+                    inpA.type = 'number';
+                    inpA.className = 'matrix-input';
+                    inpA.id = `alloc-${i}-${j}`;
+                    inpA.value = defaultAlloc[i][j];
+                    allocDiv.appendChild(inpA);
+
+                    let inpM = document.createElement('input');
+                    inpM.type = 'number';
+                    inpM.className = 'matrix-input';
+                    inpM.id = `max-${i}-${j}`;
+                    inpM.value = defaultMax[i][j];
+                    maxDiv.appendChild(inpM);
+                }
+            }
+        }
+        createMatrixInputs();
+
+        function resetBankers() {
+            createMatrixInputs();
+            document.getElementById('avail-a').value = 3;
+            document.getElementById('avail-b').value = 3;
+            document.getElementById('avail-c').value = 2;
+            document.getElementById('banker-output').innerHTML = "Result will appear here...";
+        }
+
+        function runBankers() {
+            let alloc = [], max = [], need = [], avail = [];
+            
+            avail = [
+                parseInt(document.getElementById('avail-a').value),
+                parseInt(document.getElementById('avail-b').value),
+                parseInt(document.getElementById('avail-c').value)
+            ];
+
+            for(let i=0; i<processes; i++) {
+                let rowA = [], rowM = [], rowN = [];
+                for(let j=0; j<resources; j++) {
+                    let a = parseInt(document.getElementById(`alloc-${i}-${j}`).value);
+                    let m = parseInt(document.getElementById(`max-${i}-${j}`).value);
+                    rowA.push(a);
+                    rowM.push(m);
+                    rowN.push(m - a);
+                }
+                alloc.push(rowA);
+                max.push(rowM);
+                need.push(rowN);
+            }
+
+            let finish = new Array(processes).fill(false);
+            let safeSeq = [];
+            let work = [...avail];
+            let count = 0;
+
+            while (count < processes) {
+                let found = false;
+                for (let p = 0; p < processes; p++) {
+                    if (!finish[p]) {
+                        let j;
+                        for (j = 0; j < resources; j++) {
+                            if (need[p][j] > work[j]) break;
+                        }
+                        if (j === resources) {
+                            for (let k = 0; k < resources; k++) work[k] += alloc[p][k];
+                            safeSeq.push(`P${p}`);
+                            finish[p] = true;
+                            found = true;
+                            count++;
+                        }
+                    }
+                }
+                if (!found) break;
+            }
+
+            const outDiv = document.getElementById('banker-output');
+            if (count === processes) {
+                outDiv.innerHTML = `<span class="safe">✅ SAFE STATE! Everyone gets paid!</span><br>Sequence: ${safeSeq.join(' &rarr; ')}`;
+            } else {
+                outDiv.innerHTML = `<span class="unsafe">❌ UNSAFE STATE! Possible Deadlock.</span>`;
+            }
+        }
+
+        // --- DINING PHILOSOPHERS LOGIC ---
+        let diningInterval;
+        let philosopherStates = [0,0,0,0,0]; 
+        
+        function logDining(msg) {
+            const log = document.getElementById('dining-log');
+            log.innerHTML = `> ${msg}<br>` + log.innerHTML;
+        }
+
+        function updateDiningUI() {
+            for(let i=0; i<5; i++) {
+                const el = document.getElementById(`p${i}`);
+                el.className = 'philosopher p' + i; 
+                if(philosopherStates[i] === 0) { el.classList.add('thinking'); el.innerText = "🤔"; }
+                else if(philosopherStates[i] === 1) { el.classList.add('hungry'); el.innerText = "🤤"; }
+                else if(philosopherStates[i] === 2) { el.classList.add('eating'); el.innerText = "🍝"; }
+            }
+        }
+
+        function stopDining() {
+            clearInterval(diningInterval);
+            philosopherStates = [0,0,0,0,0];
+            updateDiningUI();
+            logDining("Dinner stopped. Everyone went home.");
+        }
+
+        function startDining() {
+            stopDining(); 
+            logDining("Dinner Started!");
+            
+            diningInterval = setInterval(() => {
+                const p = Math.floor(Math.random() * 5);
+                if(philosopherStates[p] === 0) {
+                    philosopherStates[p] = 1;
+                    logDining(`P${p} is Hungry.`);
+                } 
+                else if (philosopherStates[p] === 1) {
+                    if(philosopherStates[(p+4)%5] !== 2 && philosopherStates[(p+1)%5] !== 2) {
+                        philosopherStates[p] = 2;
+                        logDining(`P${p} grabbed forks & is Eating.`);
+                    }
+                }
+                else if (philosopherStates[p] === 2) {
+                    philosopherStates[p] = 0;
+                    logDining(`P${p} is full & Thinking again.`);
+                }
+                updateDiningUI();
+            }, 1000);
+        }
+        updateDiningUI();
+
+    </script>
+</body>
+</html>
